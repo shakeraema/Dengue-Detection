@@ -1,0 +1,40 @@
+\subsubsection{Mathematical Intuition of the Ensemble Method}
+
+The stacking ensemble combines predictions from multiple base models to form a more robust and accurate model. It operates in two stages:
+\begin{enumerate}
+    \item \textbf{Base Model Predictions:} Each base model learns a function \( f_i(X) \) that outputs the probability of the positive class:
+    \[
+    f_i(X) = P(y=1|X; M_i), \quad \forall i \in \{1, 2, \ldots, m\}.
+    \]
+    For a given instance \( X \), the predictions of the base models can be represented as:
+    \[
+    Z = [f_1(X), f_2(X), \ldots, f_m(X)],
+    \]
+    where \( Z \) is the vector of predictions from the \( m \) base models.
+    
+    \item \textbf{Meta-Model Training:} The meta-model \( M_{\text{meta}} \) uses the base models' predictions \( Z \) as input features to predict the final probability:
+    \[
+    g(Z) = P(y=1|Z; M_{\text{meta}}).
+    \]
+    If Logistic Regression is the meta-model, its prediction is given by:
+    \[
+    g(Z) = \frac{1}{1 + \exp\left(-\left(\beta_0 + \sum_{i=1}^m \beta_i f_i(X)\right)\right)},
+    \]
+    where \( \beta_0 \) is the intercept and \( \beta_i \) are the weights assigned to each base model.
+\end{enumerate}
+
+\textbf{Final Prediction:} During inference, the ensemble combines the predictions of all base models:
+\[
+\hat{y} =
+\begin{cases} 
+1, & \text{if } g(Z) \geq 0.5, \\
+0, & \text{otherwise}.
+\end{cases}
+\]
+
+\subsubsection{Why Does This Work?}
+\begin{itemize}[noitemsep]
+    \item \textbf{Diversity of Models:} Each base model captures different data patterns, reducing the chance of correlated errors.
+    \item \textbf{Weighted Combination:} The meta-model learns to assign optimal weights \( \beta_i \) to each base model, emphasizing their strengths.
+    \item \textbf{Error Reduction:} By combining predictions, stacking reduces both variance and bias, improving accuracy and generalization.
+\end{itemize}
